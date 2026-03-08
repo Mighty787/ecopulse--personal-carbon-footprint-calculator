@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carbon Footprint Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            --color-green: #2E7D32;
+            --color-light: #F5F8F5;
+            --color-dark: #1B5E20;
+            --color-gray-light: #E8EDE8;
+            --color-text: #2D3436;
+        }
+
+        body.dark-mode {
+            --color-light: #0F1419;
+            --color-text: #F5F8F5;
+            --color-gray-light: #2D3436;
+        }
+
+        body {
+            background-color: var(--color-light);
+            color: var(--color-text);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--color-green);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .icon {
+            width: 1.5rem;
+            height: 1.5rem;
+            display: inline-block;
+        }
+
+        .input-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .input-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+            color: var(--color-text);
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--color-gray-light);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            background-color: var(--color-light);
+            color: var(--color-text);
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--color-green);
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+            transform: translateY(-1px);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--color-text);
+            opacity: 0.7;
+        }
+
+        .slider-value {
+            font-weight: 600;
+            color: var(--color-green);
+        }
+
+        button {
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--color-green);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 0.75rem;
+            border: none;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(46, 125, 50, 0.2);
+        }
+
+        .btn-primary:hover {
+            background-color: #1b5e20;
+            box-shadow: 0 8px 20px rgba(46, 125, 50, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--color-green);
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            border: 2px solid var(--color-green);
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(46, 125, 50, 0.05);
+        }
+
+        .btn-icon {
+            background-color: transparent;
+            color: var(--color-green);
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .btn-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode .card {
+            background-color: #1A2332;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 16px rgba(46, 125, 50, 0.1);
+        }
+
+        .gauge-container {
+            position: relative;
+            width: 100%;
+            max-width: 300px;
+            margin: 2rem auto;
+        }
+
+        .gauge-bar {
+            width: 100%;
+            height: 40px;
+            background: linear-gradient(90deg, #4CAF50 0%, #FFC107 50%, #F44336 100%);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .gauge-fill {
+            height: 100%;
+            background-color: rgba(46, 125, 50, 0.3);
+            border-radius: 20px;
+            transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gauge-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .gauge-label {
+            text-align: center;
+            margin-top: 1rem;
+            font-weight: 700;
+            font-size: 1.75rem;
+            color: var(--color-green);
+        }
+
+        .gauge-sublabel {
+            text-align: center;
+            font-size: 0.875rem;
+            color: var(--color-text);
+            opacity: 0.7;
+            margin-top: 0.5rem;
+        }
+
+        .tip-card {
+            background: linear-gradient(135deg, rgba(46, 125, 50, 0.08) 0%, rgba(46, 125, 50, 0.03) 100%);
+            border-left: 4px solid var(--color-green);
+            padding: 1.25rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+            animation: slideInFade 0.6s ease-out forwards;
+            opacity: 0;
+        }
+
+        .tip-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+        .tip-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .tip-card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+        .tip-card:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes slideInFade {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .tip-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--color-green);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tip-text {
+            font-size: 0.9rem;
+            color: var(--color-text);
+            opacity: 0.85;
+            line-height: 1.5;
+        }
+
+        .comparison-box {
+            background: linear-gradient(135deg, rgba(46, 125, 50, 0.05), rgba(46, 125, 50, 0.02));
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            margin: 1.5rem 0;
+            border: 1px solid rgba(46, 125, 50, 0.1);
+        }
+
+        .comparison-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .comparison-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .comparison-label {
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        .comparison-value {
+            color: var(--color-green);
+            font-weight: 700;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1.5rem;
+            color: var(--color-text);
+            opacity: 0.6;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state-text {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state-subtext {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--color-light);
+            padding: 2rem;
+            border-radius: 1rem;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-close {
+            float: right;
+            font-size: 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--color-text);
+            opacity: 0.5;
+        }
+
+        .modal-close:hover {
+            opacity: 1;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 1rem 0;
+            color: var(--color-green);
+        }
+
+        .modal-form {
+            margin-top: 1.5rem;
+        }
+
+        .leaf-burst {
+            position: fixed;
+            pointer-events: none;
+            animation: burst 1s ease-out forwards;
+            z-index: 999;
+        }
+
+        @keyframes burst {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(0);
+            }
+        }
+
+        .progress-fill {
+            animation: fillProgress 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes fillProgress {
+            from {
+                width: 0;
+            }
+            to {
+                width: var(--final-width);
+            }
+        }
+
+        .section {
+            margin-bottom: 2rem;
+            scroll-margin-top: 1rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--color-gray-light);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: var(--color-green);
+            margin: 0;
+        }
+
+        .dark-mode-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.3s;
+            border-radius: 26px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--color-green);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .card {
+                padding: 1.25rem;
+            }
+
+            .btn-primary {
+                width: 100%;
+            }
+
+            .modal-content {
+                max-width: 90%;
+            }
+
+            .section-title {
+                font-size: 1.1rem;
+            }
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 640px) {
+            .input-row {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            border: 2px solid var(--color-gray-light);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .radio-option:hover {
+            border-color: var(--color-green);
+            background-color: rgba(46, 125, 50, 0.03);
+        }
+
+        .radio-option input[type="radio"] {
+            width: 1.25rem;
+            height: 1.25rem;
+            margin-right: 0.75rem;
+            cursor: pointer;
+            accent-color: var(--color-green);
+        }
+
+        .radio-option label {
+            cursor: pointer;
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .success-animation {
+            animation: successPulse 0.6s ease;
+        }
+
+        @keyframes successPulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .accessibility-focus:focus-within {
+            outline: 3px solid var(--color-green);
+            outline-offset: 2px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+    </style>
+</head>
+<body class="bg-[#F5F8F5]">
+    <div class="min-h-screen max-w-4xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <h1>🌍 Carbon Footprint</h1>
+                <p style="margin: 0.25rem 0 0 0; opacity: 0.6; font-size: 0.9rem;">Calculate your weekly impact</p>
+            </div>
+            <div class="dark-mode-toggle">
+                <span class="text-lg">☀️</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="darkModeToggle">
+                    <span class="toggle-slider"></span>
+                </label>
+                <span class="text-lg">🌙</span>
+            </div>
+        </div>
+
+        <!-- Empty State / Results Container -->
+        <div id="resultsContainer"></div>
+
+        <!-- Input Sections -->
+        <div id="inputSections" class="hidden">
+            <!-- Transport Section -->
+            <div class="card section accessibility-focus" id="transportSection">
+                <div class="section-title">🚗 Transport</div>
+                
+                <div class="input-group">
+                    <label class="input-label">Daily Commute Type</label>
+                    <select id="commuteType">
+                        <option value="walk">🚶 Walking (0 kg CO₂e)</option>
+                        <option value="bike">🚴 Cycling (0 kg CO₂e)</option>
+                        <option value="public">🚌 Public Transport (0.05 kg CO₂e/km)</option>
+                        <option value="car_gas">🚗 Car - Gasoline (0.2 kg CO₂e/km)</option>
+                        <option value="car_electric">⚡ Car - Electric (0.05 kg CO₂e/km)</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Daily Distance</label>
+                    <input type="number" id="distance" placeholder="Enter km or miles" value="0" min="0" max="500">
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Distance Unit</label>
+                    <select id="distanceUnit">
+                        <option value="km">Kilometers (km)</option>
+                        <option value="miles">Miles</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Food Section -->
+            <div class="card section accessibility-focus" id="foodSection">
+                <div class="section-title">🍽️ Food</div>
+                
+                <div class="input-group">
+                    <label class="input-label">Daily Meal Preference</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="dietType" value="vegan" checked>
+                            <label style="margin: 0;">🌱 Vegan (~1.5 kg CO₂e/day)</label>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="dietType" value="vegetarian">
+                            <label style="margin: 0;">🥬 Vegetarian (~3 kg CO₂e/day)</label>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="dietType" value="low_meat">
+                            <label style="margin: 0;">🍗 Low-Meat Diet (~5 kg CO₂e/day)</label>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="dietType" value="high_meat">
+                            <label style="margin: 0;">🥩 High-Meat Diet (~8 kg CO₂e/day)</label>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="dietType" value="high_beef">
+                            <label style="margin: 0;">🍖 Heavy Beef Diet (~12 kg CO₂e/day)</label>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Adjust Daily CO₂e Estimate</label>
+                    <input type="number" id="foodCO2" placeholder="Manual override in kg" value="0" min="0" max="20">
+                </div>
+            </div>
+
+            <!-- Energy Section -->
+            <div class="card section accessibility-focus" id="energySection">
+                <div class="section-title">⚡ Energy</div>
+                
+                <div class="input-group">
+                    <label class="input-label">Energy Calculation Method</label>
+                    <select id="energyMethod">
+                        <option value="kWh">Daily kWh Consumption</option>
+                        <option value="household">Household Size & Efficiency</option>
+                    </select>
+                </div>
+
+                <div id="kwhInput" class="input-group">
+                    <label class="input-label">Daily Electricity Usage (kWh)</label>
+                    <input type="number" id="dailyKWh" placeholder="e.g., 15" value="0" min="0" max="100">
+                    <div class="slider-label">
+                        <span>Typical range: 10-30 kWh/day</span>
+                    </div>
+                </div>
+
+                <div id="householdInput" class="input-group hidden">
+                    <label class="input-label">Household Size</label>
+                    <input type="number" id="householdSize" placeholder="Number of people" value="1" min="1" max="10">
+                </div>
+
+                <div id="efficiencyInput" class="input-group hidden">
+                    <label class="input-label">Energy Efficiency</label>
+                    <select id="energyEfficiency">
+                        <option value="low">Low (Many old appliances) ~4 kg CO₂e/day</option>
+                        <option value="average" selected>Average (Mix of old & new) ~2 kg CO₂e/day</option>
+                        <option value="high">High (Modern efficient) ~1 kg CO₂e/day</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Calculate Button -->
+            <div class="text-center mt-8 mb-8">
+                <button class="btn-primary" id="calculateBtn" onclick="calculateFootprint()">
+                    Calculate Weekly Footprint
+                </button>
+            </div>
+
+            <!-- Optional Email Save -->
+            <div class="card section">
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+                    <input type="checkbox" id="enableEmailSave" style="width: auto; margin: 0;">
+                    <label for="enableEmailSave" style="margin: 0; cursor: pointer; font-weight: 500;">Save results to email (optional)</label>
+                </div>
+                <div id="emailForm" class="hidden">
+                    <div class="input-group">
+                        <input type="email" id="userEmail" placeholder="your@email.com">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Save Modal -->
+    <div id="saveModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeSaveModal()">&times;</span>
+            <div class="modal-title">📧 Save Your Results</div>
+            <p style="color: var(--color-text); opacity: 0.8; font-size: 0.95rem; margin: 1rem 0;">
+                Enter your email to receive a copy of your carbon footprint calculation. You can calculate again anytime!
+            </p>
+            <div class="modal-form">
+                <div class="input-group">
+                    <input type="email" id="modalEmail" placeholder="your@email.com">
+                </div>
+                <button class="btn-primary" style="width: 100%;" onclick="saveToEmail()">Save & Email Results</button>
+                <button class="btn-secondary" style="width: 100%; margin-top: 0.75rem;" onclick="closeSaveModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize
+        const FACTORS = {
+            transport: {
+                walk: 0,
+                bike: 0,
+                public: 0.05,
+                car_gas: 0.2,
+                car_electric: 0.05
+            },
+            food: {
+                vegan: 1.5,
+                vegetarian: 3,
+                low_meat: 5,
+                high_meat: 8,
+                high_beef: 12
+            },
+            energy: 0.5 // kg CO2e per kWh
+        };
+
+        const BENCHMARKS = {
+            global: 25,
+            us: 45,
+            eu: 28,
+            low: 50,
+            medium_low: 100,
+            medium_high: 150,
+            high: 200
+        };
+
+        let currentCalculation = null;
+
+        // Dark mode
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        darkModeToggle.addEventListener('change', () => {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', darkModeToggle.checked);
+        });
+
+        if (localStorage.getItem('darkMode') === 'true') {
+            darkModeToggle.checked = true;
+            document.body.classList.add('dark-mode');
+        }
+
+        // Energy method toggle
+        document.getElementById('energyMethod').addEventListener('change', (e) => {
+            if (e.target.value === 'kWh') {
+                document.getElementById('kwhInput').classList.remove('hidden');
+                document.getElementById('householdInput').classList.add('hidden');
+                document.getElementById('efficiencyInput').classList.add('hidden');
+            } else {
+                document.getElementById('kwhInput').classList.add('hidden');
+                document.getElementById('householdInput').classList.remove('hidden');
+                document.getElementById('efficiencyInput').classList.remove('hidden');
+            }
+        });
+
+        // Show input sections on first interaction
+        function showInputSections() {
+            document.getElementById('inputSections').classList.remove('hidden');
+            document.getElementById('resultsContainer').innerHTML = '';
+        }
+
+        document.getElementById('commuteType').addEventListener('change', showInputSections);
+        document.getElementById('distance').addEventListener('focus', showInputSections);
+        document.querySelectorAll('input[name="dietType"]').forEach(radio => {
+            radio.addEventListener('change', showInputSections);
+        });
+
+        // Calculate footprint
+        function calculateFootprint() {
+            // Get values
+            const commuteType = document.getElementById('commuteType').value;
+            const distance = parseFloat(document.getElementById('distance').value) || 0;
+            const distanceUnit = document.getElementById('distanceUnit').value;
+            const dietType = document.querySelector('input[name="dietType"]:checked').value;
+            const foodCO2Override = parseFloat(document.getElementById('foodCO2').value) || 0;
+            const energyMethod = document.getElementById('energyMethod').value;
+
+            // Convert miles to km
+            let distanceKm = distance;
+            if (distanceUnit === 'miles') {
+                distanceKm = distance * 1.60934;
+            }
+
+            // Calculate daily CO2e
+            let transportCO2 = 0;
+            if (commuteType !== 'walk' && commuteType !== 'bike') {
+                transportCO2 = distanceKm * FACTORS.transport[commuteType];
+            }
+
+            let foodCO2 = foodCO2Override > 0 ? foodCO2Override : FACTORS.food[dietType];
+
+            let energyCO2 = 0;
+            if (energyMethod === 'kWh') {
+                const dailyKWh = parseFloat(document.getElementById('dailyKWh').value) || 0;
+                energyCO2 = dailyKWh * FACTORS.energy;
+            } else {
+                const householdSize = parseFloat(document.getElementById('householdSize').value) || 1;
+                const efficiency = document.getElementById('energyEfficiency').value;
+                const efficiencyFactors = {
+                    low: 4,
+                    average: 2,
+                    high: 1
+                };
+                energyCO2 = efficiencyFactors[efficiency] * (householdSize / 2.5); // Average household 2.5 people
+            }
+
+            // Calculate weekly total
+            const dailyTotal = transportCO2 + foodCO2 + energyCO2;
+            const weeklyTotal = dailyTotal * 7;
+
+            currentCalculation = {
+                transport: transportCO2,
+                food: foodCO2,
+                energy: energyCO2,
+                daily: dailyTotal,
+                weekly: weeklyTotal,
+                commuteType,
+                distance,
+                dietType
+            };
+
+            // Display results
+            displayResults();
+
+            // Animate
+            animateCalculate();
+
+            // Add leaf burst for low footprint
+            if (weeklyTotal < 50) {
+                createLeafBurst();
+            }
+        }
+
+        function displayResults() {
+            const { transport, food, energy, daily, weekly } = currentCalculation;
+
+            let color = '#4CAF50'; // green
+            let status = 'Low';
+            if (weekly >= 150) {
+                color = '#F44336'; // red
+                status = 'High';
+            } else if (weekly >= 50) {
+                color = '#FFC107'; // yellow
+                status = 'Medium';
+            }
+
+            // Generate tips
+            const tips = generateTips();
+
+            const resultsHTML = `
+                <div class="card section" style="background: linear-gradient(135deg, rgba(46, 125, 50, 0.03), rgba(46, 125, 50, 0.01));">
+                    <h2 style="text-align: center; color: var(--color-green); margin-top: 0;">Your Weekly Carbon Footprint</h2>
+                    
+                    <div class="gauge-container">
+                        <div class="gauge-bar">
+                            <div class="gauge-fill progress-fill" style="--final-width: ${Math.min(100, (weekly / 200) * 100)}%;"></div>
+                        </div>
+                        <div class="gauge-label">${weekly.toFixed(1)} kg</div>
+                        <div class="gauge-sublabel">CO₂e per week</div>
+                    </div>
+
+                    <div class="comparison-box">
+                        <div class="comparison-item">
+                            <span class="comparison-label">Your Weekly Total</span>
+                            <span class="comparison-value">${weekly.toFixed(1)} kg CO₂e</span>
+                        </div>
+                        <div class="comparison-item">
+                            <span class="comparison-label">Global Average</span>
+                            <span>${BENCHMARKS.global.toFixed(1)} kg CO₂e</span>
+                        </div>
+                        <div class="comparison-item">
+                            <span class="comparison-label">US Average</span>
+                            <span>${BENCHMARKS.us.toFixed(1)} kg CO₂e</span>
+                        </div>
+                        <div style="margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid rgba(46, 125, 50, 0.1);">
+                            <div class="comparison-item">
+                                <span class="comparison-label" style="font-weight: 700;">Status</span>
+                                <span class="comparison-value" style="font-size: 1.1rem; color: ${color};">${status}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(46, 125, 50, 0.1);">
+                        <h3 style="color: var(--color-text); font-weight: 700; margin-bottom: 1rem;">Breakdown</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+                            <div style="text-align: center; padding: 1rem; background: rgba(46, 125, 50, 0.05); border-radius: 0.5rem;">
+                                <div style="font-size: 0.9rem; opacity: 0.7; margin-bottom: 0.5rem;">🚗 Transport</div>
+                                <div style="font-weight: 700; color: var(--color-green); font-size: 1.25rem;">${(transport * 7).toFixed(1)}</div>
+                                <div style="font-size: 0.75rem; opacity: 0.6;">kg/week</div>
+                            </div>
+                            <div style="text-align: center; padding: 1rem; background: rgba(46, 125, 50, 0.05); border-radius: 0.5rem;">
+                                <div style="font-size: 0.9rem; opacity: 0.7; margin-bottom: 0.5rem;">🍽️ Food</div>
+                                <div style="font-weight: 700; color: var(--color-green); font-size: 1.25rem;">${(food * 7).toFixed(1)}</div>
+                                <div style="font-size: 0.75rem; opacity: 0.6;">kg/week</div>
+                            </div>
+                            <div style="text-align: center; padding: 1rem; background: rgba(46, 125, 50, 0.05); border-radius: 0.5rem;">
+                                <div style="font-size: 0.9rem; opacity: 0.7; margin-bottom: 0.5rem;">⚡ Energy</div>
+                                <div style="font-weight: 700; color: var(--color-green); font-size: 1.25rem;">${(energy * 7).toFixed(1)}</div>
+                                <div style="font-size: 0.75rem; opacity: 0.6;">kg/week</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <h2 style="color: var(--color-green); font-weight: 700; margin-bottom: 1rem;">💡 Personalized Reduction Tips</h2>
+                    <div>${tips}</div>
+                </div>
+
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button class="btn-secondary" onclick="resetCalculator()">Calculate Again</button>
+                    <button class="btn-secondary" style="margin-left: 0.75rem;" onclick="openSaveModal()">📧 Save Results</button>
+                </div>
+            `;
+
+            document.getElementById('resultsContainer').innerHTML = resultsHTML;
+            document.getElementById('inputSections').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function generateTips() {
+            const { transport, food, energy, commuteType, distance, dietType, weekly } = currentCalculation;
+            const tips = [];
+
+            // Transport tips
+            if (commuteType === 'car_gas' && distance > 5) {
+                const bikeSavings = distance * 0.2 * 7;
+                tips.push({
+                    title: '🚴 Switch to Cycling',
+                    text: `Could save ~${bikeSavings.toFixed(1)} kg CO₂e/week by biking instead of driving`
+                });
+            }
+
+            if (commuteType === 'car_gas') {
+                const publicSavings = distance * (0.2 - 0.05) * 7;
+                tips.push({
+                    title: '🚌 Use Public Transport',
+                    text: `Could save ~${publicSavings.toFixed(1)} kg CO₂e/week with public transportation`
+                });
+            }
+
+            // Food tips
+            if (dietType !== 'vegan' && dietType !== 'vegetarian') {
+                const veganSavings = (food - 1.5) * 7;
+                tips.push({
+                    title: '🌱 Try Meatless Mondays',
+                    text: `Going vegan just 1 day/week could save ~${(veganSavings / 7).toFixed(1)} kg CO₂e/week`
+                });
+            }
+
+            if (dietType === 'high_beef') {
+                const chickenSavings = (12 - 5) * 7;
+                tips.push({
+                    title: '🍗 Reduce Beef Consumption',
+                    text: `Switching to chicken/plant-based could save ~${chickenSavings.toFixed(1)} kg CO₂e/week`
+                });
+            }
+
+            // Energy tips
+            if (energy > 2) {
+                const unplugSavings = energy * 0.15 * 7;
+                tips.push({
+                    title: '🔌 Unplug Devices',
+                    text: `Unplugging devices and using power strips could save ~${unplugSavings.toFixed(1)} kg CO₂e/week`
+                });
+            }
+
+            // Motivational tip
+            if (weekly < 50) {
+                tips.push({
+                    title: '🌟 Great Job!',
+                    text: `Your footprint is below average! Keep up these sustainable habits.`
+                });
+            } else if (weekly < 100) {
+                tips.push({
+                    title: '📈 Room to Improve',
+                    text: `Try combining multiple changes to reach your sustainability goals faster.`
+                });
+            } else {
+                tips.push({
+                    title: '🎯 Start Making Changes',
+                    text: `Every small action counts. Pick one habit to change this week!`
+                });
+            }
+
+            return tips.map((tip, idx) => `
+                <div class="tip-card">
+                    <div class="tip-title">${tip.title}</div>
+                    <div class="tip-text">${tip.text}</div>
+                </div>
+            `).join('');
+        }
+
+        function resetCalculator() {
+            document.getElementById('resultsContainer').innerHTML = `
+                <div class="card section">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🍃</div>
+                        <div class="empty-state-text">Input your habits to see your impact</div>
+                        <div class="empty-state-subtext">Small changes add up over time</div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('inputSections').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function animateCalculate() {
+            const btn = document.getElementById('calculateBtn');
+            btn.classList.add('success-animation');
+            setTimeout(() => btn.classList.remove('success-animation'), 600);
+        }
+
+        function createLeafBurst() {
+            const container = document.querySelector('.gauge-container');
+            if (!container) return;
+
+            const rect = container.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            for (let i = 0; i < 8; i++) {
+                const leaf = document.createElement('div');
+                leaf.className = 'leaf-burst';
+                leaf.textContent = '🍃';
+                leaf.style.fontSize = '1.5rem';
+                leaf.style.left = centerX + 'px';
+                leaf.style.top = centerY + 'px';
+
+                const angle = (i / 8) * Math.PI * 2;
+                const distance = 100;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+
+                leaf.style.setProperty('--tx', tx + 'px');
+                leaf.style.setProperty('--ty', ty + 'px');
+
+                document.body.appendChild(leaf);
+
+                setTimeout(() => leaf.remove(), 1000);
+            }
+        }
+
+        function openSaveModal() {
+            document.getElementById('saveModal').classList.add('show');
+            document.getElementById('modalEmail').focus();
+        }
+
+        function closeSaveModal() {
+            document.getElementById('saveModal').classList.remove('show');
+        }
+
+        function saveToEmail() {
+            const email = document.getElementById('modalEmail').value;
+            if (!email) {
+                alert('Please enter an email address');
+                return;
+            }
+
+            const { transport, food, energy, daily, weekly } = currentCalculation;
+            const message = `Your Carbon Footprint Summary:\n\nWeekly Total: ${weekly.toFixed(1)} kg CO₂e\n\nBreakdown:\nTransport: ${(transport * 7).toFixed(1)} kg/week\nFood: ${(food * 7).toFixed(1)} kg/week\nEnergy: ${(energy * 7).toFixed(1)} kg/week\n\nThis is a simple calculation for personal reference.\n\nCalculated at: ${new Date().toLocaleString()}`;
+
+            // In a real app, this would send to a backend
+            // For now, we'll show a success message
+            alert(`✅ Results would be sent to: ${email}\n\n${message}`);
+            
+            // Store email preference
+            localStorage.setItem('userEmail', email);
+            closeSaveModal();
+        }
+
+        // Show empty state initially
+        window.addEventListener('load', () => {
+            document.getElementById('resultsContainer').innerHTML = `
+                <div class="card section">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🍃</div>
+                        <div class="empty-state-text">Input your habits to see your impact</div>
+                        <div class="empty-state-subtext">Small changes add up over time</div>
+                    </div>
+                </div>
+            `;
+        });
+
+        // Close modal on escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeSaveModal();
+            }
+        });
+
+        // Close modal on outside click
+        document.getElementById('saveModal').addEventListener('click', (e) => {
+            if (e.target.id === 'saveModal') {
+                closeSaveModal();
+            }
+        });
+    </script>
+</body>
+</html>
